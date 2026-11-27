@@ -16,6 +16,16 @@ func EnvString(key, defaultVal string) string {
 	return defaultVal
 }
 
+func EnvStringOrError(key string) (string, error) {
+	value, ok := os.LookupEnv(key)
+
+	if !ok {
+		return "", fmt.Errorf("required env var %s is not set", key)
+	}
+
+	return value, nil
+}
+
 func EnvStringOrPanic(key string) string {
 	value, ok := os.LookupEnv(key)
 

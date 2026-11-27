@@ -93,6 +93,15 @@ func Split[T any](slice []T, inLeft func(T) bool) (left, right []T) {
 	return
 }
 
+func SliceToMap[K comparable, V any](slice []V, property func(V) K) map[K]V {
+	result := make(map[K]V)
+	for _, v := range slice {
+		key := property(v)
+		result[key] = v
+	}
+	return result
+}
+
 func GroupBy[T any, K comparable](slice []T, property func(T) K) map[K][]T {
 	result := make(map[K][]T)
 	for _, v := range slice {
