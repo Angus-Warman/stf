@@ -60,7 +60,7 @@ func TestChunk(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(fmt.Sprintf("numChunks=%d", tt.numChunks), func(t *testing.T) {
-			actual := Chunk(input, tt.numChunks)
+			actual := SliceToChunks(input, tt.numChunks)
 			if fmt.Sprint(actual) != fmt.Sprint(tt.expected) {
 				t.Errorf("expected %v, got %v", tt.expected, actual)
 			}

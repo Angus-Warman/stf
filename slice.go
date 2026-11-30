@@ -6,7 +6,7 @@ import (
 	"slices"
 )
 
-func Convert[I any, O any](input []I, converter func(I) O) []O {
+func SliceConvert[I any, O any](input []I, converter func(I) O) []O {
 	output := make([]O, len(input))
 
 	for i, inputValue := range input {
@@ -16,7 +16,7 @@ func Convert[I any, O any](input []I, converter func(I) O) []O {
 	return output
 }
 
-func ConvertE[I any, O any](input []I, converter func(I) (O, error)) ([]O, error) {
+func SliceConvertE[I any, O any](input []I, converter func(I) (O, error)) ([]O, error) {
 	output := []O{}
 	errs := []error{}
 
@@ -39,7 +39,23 @@ func ConvertE[I any, O any](input []I, converter func(I) (O, error)) ([]O, error
 	return output, err
 }
 
-func Filter[T any](input []T, isPermitted func(T) bool) []T {
+func SliceTryConvert[I any, O any](slice []I, converter func(I) (O, bool)) []O {
+	output := []O{}
+
+	for _, inputValue := range slice {
+		outputValue, ok := converter(inputValue)
+
+		if !ok {
+			continue
+		}
+
+		output = append(output, outputValue)
+	}
+
+	return output
+}
+
+func SliceFilter[T any](input []T, isPermitted func(T) bool) []T {
 	output := []T{}
 
 	for _, inputValue := range input {
@@ -51,7 +67,7 @@ func Filter[T any](input []T, isPermitted func(T) bool) []T {
 	return output
 }
 
-func First[T any](input []T, isPermitted func(T) bool) (T, bool) {
+func SliceGetFirst[T any](input []T, isPermitted func(T) bool) (T, bool) {
 	var zero T
 
 	for _, value := range input {
@@ -63,7 +79,7 @@ func First[T any](input []T, isPermitted func(T) bool) (T, bool) {
 	return zero, false
 }
 
-func All[T any](input []T, isPermitted func(T) bool) bool {
+func SliceCheckAll[T any](input []T, isPermitted func(T) bool) bool {
 	for _, value := range input {
 		if !isPermitted(value) {
 			return false
@@ -73,15 +89,15 @@ func All[T any](input []T, isPermitted func(T) bool) bool {
 	return true
 }
 
-func Any[T any](input []T, isPermitted func(T) bool) bool {
+func SliceCheckAny[T any](input []T, isPermitted func(T) bool) bool {
 	return slices.ContainsFunc(input, isPermitted)
 }
 
-func None[T any](input []T, isPermitted func(T) bool) bool {
+func SliceCheckNone[T any](input []T, isPermitted func(T) bool) bool {
 	return !slices.ContainsFunc(input, isPermitted)
 }
 
-func Split[T any](slice []T, inLeft func(T) bool) (left, right []T) {
+func SliceSplit[T any](slice []T, inLeft func(T) bool) (left, right []T) {
 	left = make([]T, 0, len(slice))
 	right = make([]T, 0, len(slice))
 	for _, v := range slice {
@@ -103,7 +119,7 @@ func SliceToMap[K comparable, V any](slice []V, property func(V) K) map[K]V {
 	return result
 }
 
-func GroupBy[T any, K comparable](slice []T, property func(T) K) map[K][]T {
+func SliceToGroups[T any, K comparable](slice []T, property func(T) K) map[K][]T {
 	result := make(map[K][]T)
 	for _, v := range slice {
 		key := property(v)
@@ -112,7 +128,7 @@ func GroupBy[T any, K comparable](slice []T, property func(T) K) map[K][]T {
 	return result
 }
 
-func Chunk[T any](slice []T, numChunks int) [][]T {
+func SliceToChunks[T any](slice []T, numChunks int) [][]T {
 	if numChunks < 1 {
 		return [][]T{}
 	}
