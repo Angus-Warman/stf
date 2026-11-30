@@ -43,3 +43,9 @@ func TimeFormat(t time.Time, layout string) string {
 
 	return t.Format(goLayout)
 }
+
+func TimeParse(layout, value string) (time.Time, error) {
+	goLayout := replacer.Replace(layout)
+
+	return time.Parse(goLayout, value)
+}

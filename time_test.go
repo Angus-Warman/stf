@@ -21,6 +21,7 @@ func TestTimeFormat(t *testing.T) {
 		format   string
 		expected string
 	}{
+		{"yyyy-MM-ddTHH:mm:ss.fffffffffK", "2026-06-23T14:05:07.123000000+10:00"},
 		{"dd/MM/yyyy HH:mm:ss", "23/06/2026 14:05:07"},
 		{"dd/MM/yyyy hh:mm:ss tt", "23/06/2026 02:05:07 PM"},
 		{"yyyy-MM-dd", "2026-06-23"},
@@ -30,15 +31,13 @@ func TestTimeFormat(t *testing.T) {
 		{"HH:mm:ss.fffffff", "14:05:07.1230000"},
 		{"yyyy-MM-ddTHH:mm:ss", "2026-06-23T14:05:07"},
 		{"yy/MM/dd", "26/06/23"},
+		{"MMM dd yyyy", "Jun 23 2026"},
 		{"h:mm tt", "2:05 PM"},
 	}
 
 	for _, tt := range tests {
 		t.Run(tt.format, func(t *testing.T) {
-			got := TimeFormat(tm, tt.format)
-			if got != tt.expected {
-				t.Errorf("TimeFormat(%v, %q) = %q, want %q", tm, tt.format, got, tt.expected)
-			}
+			Assert(t, TimeFormat(tm, tt.format), tt.expected)
 		})
 	}
 }
