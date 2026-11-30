@@ -4,6 +4,8 @@ import "testing"
 
 // Ends the test after an error
 func Require[V comparable](t *testing.T, actual, expected V, message ...string) {
+	t.Helper()
+
 	if expected == actual {
 		return
 	}
@@ -17,6 +19,8 @@ func Require[V comparable](t *testing.T, actual, expected V, message ...string) 
 
 // Continues the test after an error
 func Assert[V comparable](t *testing.T, actual, expected V, message ...string) {
+	t.Helper()
+
 	if expected == actual {
 		return
 	}
