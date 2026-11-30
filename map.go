@@ -1,25 +1,19 @@
 package stf
 
-import "fmt"
+import (
+	"cmp"
+	"fmt"
+	"iter"
+	"maps"
+	"slices"
+)
 
 func MapKeys[K comparable, V any](target map[K]V) []K {
-	keys := make([]K, 0, len(target))
-
-	for k := range target {
-		keys = append(keys, k)
-	}
-
-	return keys
+	return slices.Collect(maps.Keys(target))
 }
 
 func MapValues[K comparable, V any](target map[K]V) []V {
-	vals := make([]V, 0, len(target))
-
-	for _, v := range target {
-		vals = append(vals, v)
-	}
-
-	return vals
+	return slices.Collect(maps.Values(target))
 }
 
 func MapKeysAndValues[K comparable, V any](target map[K]V) ([]K, []V) {
@@ -64,4 +58,20 @@ func MapGetOrErr[K comparable, V any](target map[K]V, key K) (V, error) {
 	var zero V
 
 	return zero, fmt.Errorf("key %v not found in map", key)
+}
+
+func MapStableIter[K cmp.Ordered, V any](target map[K]V) iter.Seq2[K, V] {
+	orderedKeys := slices.Sorted(maps.Keys(target))
+
+	return func(yield func(K, V) bool) {
+		for _, k := range orderedKeys {
+			v, ok := target[k]
+			if !ok {
+				continue
+			}
+			if !yield(k, v) {
+				return
+			}
+		}
+	}
 }

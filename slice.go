@@ -1,6 +1,7 @@
 package stf
 
 import (
+	"cmp"
 	"errors"
 	"slices"
 )
@@ -131,4 +132,18 @@ func Chunk[T any](slice []T, numChunks int) [][]T {
 	}
 
 	return chunks
+}
+
+// Stable, mutates
+func SliceSortBy[T any, K cmp.Ordered](slice []T, property func(T) K) {
+	slices.SortStableFunc(slice, func(a, b T) int {
+		return cmp.Compare(property(a), property(b))
+	})
+}
+
+// Stable, returns copy
+func SliceSortedBy[T any, K cmp.Ordered](slice []T, property func(T) K) []T {
+	return slices.SortedStableFunc(slices.Values(slice), func(a, b T) int {
+		return cmp.Compare(property(a), property(b))
+	})
 }
